@@ -41,11 +41,12 @@ def test_ci_validates_without_deploying_or_using_railway_credentials() -> None:
     assert not WORKFLOW.with_name("deploy-railway.yml").exists()
 
 
-def test_ci_runs_on_pull_requests_and_production_pushes() -> None:
+def test_ci_runs_on_pull_requests_and_pushes_to_both_branches() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
     for event in ("pull_request", "push"):
         assert re.search(
-            rf"(?m)^  {event}:\n(?:    \#.*\n)?    branches:\n      - produccion$",
+            rf"(?m)^  {event}:\n(?:    \#.*\n)?    branches:\n"
+            r"      - produccion\n      - desarrollo$",
             workflow,
         )
 

@@ -4,10 +4,12 @@ on:
   pull_request:
     branches:
       - produccion
+      - desarrollo
   push:
     # Railway usa este evento para esperar el resultado si se activa Wait for CI.
     branches:
       - produccion
+      - desarrollo
   workflow_dispatch:
 
 # Solo verifica código: no requiere secretos ni permisos de despliegue.
