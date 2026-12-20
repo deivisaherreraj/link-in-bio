@@ -1,0 +1,30 @@
+name: Promoción a producción
+
+on:
+  # Usa el workflow de la rama base, no el que propone el PR.
+  pull_request_target:
+    branches:
+      - produccion
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  promotion-origin:
+    name: Origen de promoción
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # No descargar ni ejecutar código del PR: solo leer metadatos del evento.
+      - name: Validar rama y repositorio de origen
+        shell: sh
+        env:
+          BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [ -n "$BASE_REPO" ] && [ "$HEAD_REPO" = "$BASE_REPO" ] && [ "$HEAD_REF" = desarrollo ]; then
+            exit 0
+          fi
+          echo "::error::Solo se permite promover desde desarrollo del mismo repositorio."
+          exit 1
