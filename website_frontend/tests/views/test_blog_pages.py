@@ -68,7 +68,7 @@ def test_blog_article_state_reads_slug_from_router_url() -> None:
                 "headers": {"origin": "http://localhost:3000"},
             }
         )
-        state = object.__new__(BlogArticleState)
-        object.__setattr__(state, "router", router)
+        state = BlogArticleState()
+        state.router = router
 
         assert state.article_slug == expected

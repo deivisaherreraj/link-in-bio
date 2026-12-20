@@ -1,3 +1,5 @@
+from typing import Literal
+
 import reflex as rx
 
 from website_frontend.styles.colors import (
@@ -116,7 +118,9 @@ def _detail_card(
     )
 
 
-def _status_chip(label: str, *, color_scheme: str) -> rx.Component:
+def _status_chip(
+    label: str, *, color_scheme: Literal["blue", "orange", "red"]
+) -> rx.Component:
     return rx.badge(
         label,
         color_scheme=color_scheme,

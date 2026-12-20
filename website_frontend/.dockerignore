@@ -25,3 +25,7 @@ Thumbs.db
 public/
 dist/
 build/
+
+# Keep local credentials out of the container build context.
+.env
+.env.*

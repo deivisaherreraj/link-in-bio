@@ -1,4 +1,5 @@
 import os
+from typing import NotRequired, TypedDict
 from urllib.parse import urlparse
 
 import reflex as rx
@@ -6,17 +7,17 @@ import reflex as rx
 DEFAULT_API_URL = "http://localhost:8000"
 
 
-def _normalize_api_url(value: str | None) -> str:
+def _normalize_api_url(value: str | None) -> str | None:
     if value is None:
-        return DEFAULT_API_URL
+        return None
 
     candidate = value.strip()
     if not candidate:
-        return DEFAULT_API_URL
+        return None
 
     parsed = urlparse(candidate)
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-        return DEFAULT_API_URL
+        return None
 
     return candidate
 
@@ -82,12 +83,21 @@ tailwind_plugin = rx.plugins.TailwindV4Plugin(
     }
 )
 
+
+class _ApiOptions(TypedDict):
+    api_url: NotRequired[str]
+
+
+api_url = _normalize_api_url(os.getenv("API_URL"))
+# Leave the default unset so Reflex derives it from the selected port.
+api_options: _ApiOptions = {} if api_url is None else {"api_url": api_url}
+
 config = rx.Config(
     app_name="website_frontend",  # Nombre de la aplicación Reflex
-    api_url=_normalize_api_url(os.getenv("API_URL")),  # URL de la API backend
     plugins=[
         rx.plugins.SitemapPlugin(),  # Habilita la generación automática de sitemaps
         tailwind_plugin,  # Uses Tailwind CSS v4
     ],
     show_built_with_reflex=False,  # Oculta el banner "Built with Reflex"
+    **api_options,
 )

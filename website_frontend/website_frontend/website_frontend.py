@@ -1,4 +1,5 @@
 import reflex as rx
+from reflex_base import environment
 
 import website_frontend.constants.site_constants as const
 import website_frontend.pages.blog  # noqa: F401
@@ -8,8 +9,6 @@ import website_frontend.pages.index  # noqa: F401
 import website_frontend.pages.maintenance  # noqa: F401
 import website_frontend.pages.not_found  # noqa: F401
 import website_frontend.styles.styles as styles
-
-# Importa la aplicación FastAPI desde el módulo api
 from website_frontend.api.api import fastapi_app
 from website_frontend.integrations.observability import configure_application_logging
 
@@ -39,5 +38,8 @@ app = rx.App(
             """
         ),
     ],
-    api_transformer=fastapi_app,
+    # The old public proxy did not serve these custom APIs. Keep them dev-only.
+    api_transformer=fastapi_app
+    if environment.environment.REFLEX_ENV_MODE.get() == "dev"
+    else None,
 )

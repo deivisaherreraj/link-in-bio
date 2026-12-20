@@ -33,3 +33,15 @@ def test_railway_workflow_validates_before_deployment() -> None:
         assert command in workflow
 
     assert "run: railway up --service=$RAILWAY_SERVICE_ID" in workflow
+
+
+def test_trial_uses_one_port_without_changing_the_production_trigger() -> None:
+    dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+
+    assert "reflex run --env prod" in dockerfile
+    assert r"--frontend-port \"${PORT:-8080}\"" in dockerfile
+    assert "--backend-only" not in dockerfile
+    assert "caddy" not in dockerfile.lower()
+    assert "SIGKILL" not in dockerfile
+    assert re.search(r"(?m)^    branches:\n    - produccion\n\njobs:", workflow)
