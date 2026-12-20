@@ -33,3 +33,11 @@ En Railway, usar un servicio separado apuntando a esta rama; no cambiar la rama 
 - Chromium ejecutó el arranque mediante start.sh en PORT=18123: portada con un registro de Supabase simulado, cookie HttpOnly, filtro reactivo a través del WebSocket del mismo puerto y artículo accesible directamente y al recargar.
 - GET y HEAD devuelven 404 para rutas inexistentes y para las rutas FastAPI que no son públicas. /ping sigue respondiendo 200. El proceso local cerró normalmente con SIGTERM.
 - Falta validar la imagen Docker en un servicio de ensayo de Railway con HTTPS y datos reales. No se modificó ni redesplegó el servicio de producción.
+
+## Resultado del ensayo en Railway
+
+El 19 de diciembre de 2026 (hora de Colombia), Railway construyó y ejecutó la imagen del commit `f5d2033` en un servicio separado, fijado a ese commit. La instancia comenzó a escuchar en el puerto 8080 unos 43 segundos después del inicio de la réplica; `/ping` superó el health check unos 48 segundos después del inicio. Son mediciones de ese arranque, no una garantía de tiempo de arranque.
+
+- La portada cargó el perfil y cuatro proyectos desde Supabase real. El filtro del blog cambió la lista y un artículo abrió y recargó directamente.
+- HTTPS entregó una cookie `Secure` y `HttpOnly`. El WebSocket negoció Reflex 0.12.1 en el mismo dominio. `/ping` y las páginas conocidas respondieron 200; las rutas inexistentes y la API no pública respondieron 404 tanto para GET como para HEAD.
+- Producción conservó el despliegue con Caddy. Solo el servicio de ensayo quedó configurado para suspenderse por inactividad. El apagado con SIGTERM se verificó localmente, no en Railway. Las sesiones del ensayo usan una clave temporal; un despliegue persistente debe configurar su propia `REFLEX_SECRET_KEY`.
