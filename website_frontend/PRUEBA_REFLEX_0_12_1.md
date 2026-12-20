@@ -30,3 +30,7 @@ Si Railway termina HTTPS delante del contenedor, fijar REFLEX_DEPLOY_URL al orig
 - Modo de producción verificado con Chromium en un puerto: inicio, registro cargado a través de un servidor local que simula el REST de Supabase, filtro reactivo del blog por WebSocket, artículo abierto directo y recargado, y API privada no publicada.
 - El proceso local terminó con un solo SIGTERM. Esto no valida el apagado del contenedor en Railway.
 - Pendientes de una prueba en Railway: construir la imagen Docker, verificar arranque y dominios HTTPS, y probar con un Supabase real. No se desplegó esta rama.
+
+## Comparación con el despliegue que mantiene Caddy
+
+La segunda prueba local confirmó la sesión de navegador con HTTP 200 y el filtro del blog por WebSocket, además de la portada con datos simulados de Supabase y la recarga del artículo. Hay una diferencia que conviene comprobar antes de migrar: sin Caddy, `/featured` devuelve HTTP 200 con el HTML de respaldo de la aplicación, no los datos de la API privada. Con Caddy esa URL devuelve HTTP 404. Conviene decidir si se exige conservar ese código para rutas inexistentes antes de promover el modo nativo. No se modificó el código ni se desplegó esta rama para esta segunda prueba.
