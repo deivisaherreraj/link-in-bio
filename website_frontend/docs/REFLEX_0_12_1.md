@@ -35,3 +35,7 @@ La actualización incorpora las sesiones de navegador de Reflex 0.12 y las corre
 ## Ensayo separado: puerto único nativo
 
 La rama prueba/reflex-0.12.1-puerto-unico quita Caddy para que Reflex sirva frontend y backend en el mismo puerto y proceso. No forma parte de este cambio. Para promocionarla más adelante, validar el contenedor, las sesiones HTTPS y los datos reales de Supabase en un servicio de ensayo antes de cambiar producción.
+
+## Resultado antes de publicar
+
+Ruff (formato y lint), mypy y 168 pruebas de pytest pasaron. También se exportó el frontend estático y se levantaron Caddy y el backend por separado. Chromium confirmó la portada con un registro servido por un simulador local de Supabase, el filtro del blog por WebSocket, una sesión de navegador con HTTP 200, acceso y recarga directa del artículo y que /featured devuelve 404 por el proxy. La validación de Docker y Supabase real corresponde al despliegue de Railway; no se usaron credenciales reales en el ensayo local.
