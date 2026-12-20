@@ -1,0 +1,55 @@
+name: CI · Link in Bio
+
+on:
+  pull_request:
+    branches:
+      - produccion
+  push:
+    # Railway usa este evento para esperar el resultado si se activa Wait for CI.
+    branches:
+      - produccion
+  workflow_dispatch:
+
+# Solo verifica código: no requiere secretos ni permisos de despliegue.
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Ruff, mypy y pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website_frontend
+
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Preparar Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # Mantener la misma versión de uv que instala el Dockerfile.
+          version: "0.10.12"
+
+      - name: Instalar dependencias fijadas
+        run: uv sync --locked --dev
+
+      - name: Comprobar formato y lint
+        run: |
+          uv run --locked ruff format --check .
+          uv run --locked ruff check .
+
+      - name: Comprobar tipos
+        run: uv run --locked mypy
+
+      - name: Ejecutar las pruebas
+        run: uv run --locked pytest
