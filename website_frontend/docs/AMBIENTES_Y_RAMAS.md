@@ -22,3 +22,9 @@ Ambos servicios usan el Dockerfile de `website_frontend`, Reflex en puerto únic
 5. Confirmar el CI del push, el despliegue y `/ping` en producción. No usar producción para probar cambios de código o configuración.
 
 **Importante:** hasta que se resuelva el [incidente de Wait for CI](https://station.railway.com/questions/wait-for-ci-turns-off-after-applying-the-9d8d1ce7), no asumir que Railway bloquea el despliegue automático por un CI fallido. El control previo es revisar el resultado **antes** de fusionar. Este flujo no cambia por sí solo las reglas de protección de ramas en GitHub.
+
+## Validación del origen de promoción
+
+El check **Origen de promoción** permite únicamente PRs a `produccion` cuya rama de origen sea `desarrollo` del mismo repositorio. No acepta PRs directos de una feature ni una rama homónima de un fork. GitHub toma el workflow de la rama base (`pull_request_target`): compara metadatos, no hace checkout ni ejecuta código del PR y no pide permisos al token.
+
+Para incorporarlo sin bloquear la primera promoción: primero fusionar el workflow mediante el PR normal de `desarrollo` a `produccion`, luego comprobar que el check se ejecuta y reporta su resultado en PRs hacia `produccion`. Solo entonces exigir **Origen de promoción** en un ruleset separado que aplique únicamente a `produccion`, seleccionando GitHub Actions como origen si está disponible. Mantener **Ruff, mypy y pytest** como check obligatorio de ambas ramas; no exigir Origen de promoción en `desarrollo`.
