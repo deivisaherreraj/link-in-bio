@@ -20,35 +20,7 @@ def _event_fn(event: object) -> Callable[..., Any]:
 
 
 def _state() -> PageState:
-    state = object.__new__(PageState)
-    object.__setattr__(state, "dirty_vars", set())
-    object.__setattr__(state, "dirty_substates", set())
-    object.__setattr__(state, "router_data", {})
-    object.__setattr__(state, "substates", {})
-    object.__setattr__(state, "parent_state", None)
-    object.__setattr__(state, "live_status", Live.offline())
-    object.__setattr__(state, "featured_info", [])
-    object.__setattr__(state, "work_social_links", [])
-    object.__setattr__(state, "community_social_links", [])
-    object.__setattr__(state, "resources_social_links", [])
-    object.__setattr__(state, "contact_social_links", [])
-    object.__setattr__(state, "timezone", "")
-    object.__setattr__(state, "next_live", "")
-    object.__setattr__(state, "profile_info", page_state.get_default_profile())
-    object.__setattr__(
-        state,
-        "avatar_status",
-        AvatarStatus(
-            key="activo",
-            text="Disponible",
-            class_name="is-active",
-            icon="fa-bolt",
-        ),
-    )
-    object.__setattr__(state, "github_url", "https://github.com/deivisaherreraj")
-    object.__setattr__(state, "linkedin_url", "https://linkedin.com/in/deivisaherreraj")
-    object.__setattr__(state, "technologies", [])
-    return state
+    return PageState()
 
 
 def _featured_project() -> Featured:

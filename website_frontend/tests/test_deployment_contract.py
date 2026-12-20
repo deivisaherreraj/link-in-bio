@@ -33,3 +33,17 @@ def test_railway_workflow_validates_before_deployment() -> None:
         assert command in workflow
 
     assert "run: railway up --service=$RAILWAY_SERVICE_ID" in workflow
+
+
+def test_reflex_release_preserves_split_runtime_behind_caddy() -> None:
+    app_dir = DOCKERFILE.parent
+    dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    caddyfile = (app_dir / "Caddyfile").read_text(encoding="utf-8")
+    startup = (app_dir / "start.sh").read_text(encoding="utf-8")
+
+    assert "reflex export --frontend-only --no-zip" in dockerfile
+    assert "caddy start" in startup
+    assert "--backend-only --backend-host 127.0.0.1 --backend-port 8000" in startup
+    assert "reverse_proxy 127.0.0.1:8000" in caddyfile
+    assert "/_event /_event/* /_reflex/session" in caddyfile
+    assert "/__spa-fallback.html" in caddyfile

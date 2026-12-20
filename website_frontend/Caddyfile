@@ -1,0 +1,32 @@
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT:8080} {
+	encode gzip
+
+	@backend path /_event /_event/* /_reflex/session /ping /_health /_upload /_upload/*
+	handle @backend {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	@article path /blog/*
+	handle @article {
+		root * /srv
+		try_files {path} {path}.html {path}/index.html /__spa-fallback.html
+		file_server
+	}
+
+	handle {
+		root * /srv
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
+
+	handle_errors {
+		root * /srv
+		rewrite * /404.html
+		file_server
+	}
+}
