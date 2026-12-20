@@ -34,3 +34,7 @@ Si Railway termina HTTPS delante del contenedor, fijar REFLEX_DEPLOY_URL al orig
 ## Comparación con el despliegue que mantiene Caddy
 
 La segunda prueba local confirmó la sesión de navegador con HTTP 200 y el filtro del blog por WebSocket, además de la portada con datos simulados de Supabase y la recarga del artículo. Hay una diferencia que conviene comprobar antes de migrar: sin Caddy, `/featured` devuelve HTTP 200 con el HTML de respaldo de la aplicación, no los datos de la API privada. Con Caddy esa URL devuelve HTTP 404. Conviene decidir si se exige conservar ese código para rutas inexistentes antes de promover el modo nativo. No se modificó el código ni se desplegó esta rama para esta segunda prueba.
+
+## Implementación posterior
+
+La diferencia de estado HTTP descrita arriba se corrigió en esta misma rama. Consulta la [guía actual del modo nativo](docs/REFLEX_PUERTO_UNICO.md) para ver el comportamiento final, los archivos y las pruebas.

@@ -37,11 +37,13 @@ def test_railway_workflow_validates_before_deployment() -> None:
 
 def test_trial_uses_one_port_without_changing_the_production_trigger() -> None:
     dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    startup = DOCKERFILE.with_name("start.sh").read_text(encoding="utf-8")
     workflow = WORKFLOW.read_text(encoding="utf-8")
 
-    assert "reflex run --env prod" in dockerfile
-    assert r"--frontend-port \"${PORT:-8080}\"" in dockerfile
-    assert "--backend-only" not in dockerfile
-    assert "caddy" not in dockerfile.lower()
+    assert 'CMD ["sh", "/app/start.sh"]' in dockerfile
+    assert "exec reflex run --env prod" in startup
+    assert '--frontend-port "${PORT:-8080}"' in startup
+    assert "--backend-only" not in startup
+    assert not DOCKERFILE.with_name("Caddyfile").exists()
     assert "SIGKILL" not in dockerfile
     assert re.search(r"(?m)^    branches:\n    - produccion\n\njobs:", workflow)

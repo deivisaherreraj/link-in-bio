@@ -1,0 +1,35 @@
+# Link in Bio: modo nativo de un solo puerto
+
+## Qué cambia y por qué
+
+La rama de prueba parte de la actualización de Reflex 0.12.1 ya validada con Caddy. El despliegue actual ya expone un puerto público, pero Caddy y Reflex funcionan por separado dentro del contenedor. En esta variante, Reflex sirve por sí mismo el HTML, los assets y el backend, incluidos los eventos WebSocket, en el mismo puerto. Se elimina Caddy de la variante, no del servicio activo en Railway.
+
+## Archivos y decisiones
+
+| Archivo | Motivo |
+| --- | --- |
+| Dockerfile | Mantiene Python, uv, Bun y las dependencias fijadas. Inicia Reflex sin Caddy y no pasa secretos al build. |
+| start.sh | Respeta PORT de Railway (8080 local por defecto), configura el origen de la sesión en HTTPS y entrega SIGTERM a Reflex mediante exec. |
+| Caddyfile | Se elimina solo en esta rama: ya no hay proxy dentro del contenedor. |
+| rxconfig.py | Si no hay API_URL explícita, Reflex calcula la URL del backend a partir del puerto activo. |
+| website_frontend/website_frontend.py | La API FastAPI personalizada se conserva en desarrollo, no se monta en el servicio público. |
+| website_frontend/shared/http_status.py | Conserva HTTP 404 en rutas inexistentes que recibían HTML de respaldo con 200. Usa el catálogo del blog para reconocer artículos válidos y no toca JSON, WebSocket, assets ni redirecciones. |
+| tests/test_deployment_contract.py y tests/test_http_status.py | Comprueban el arranque de un solo puerto, el 404 y que las respuestas de la aplicación que no son de respaldo se mantengan. |
+
+Los comentarios dentro de los archivos explican el motivo de cada decisión, en particular dónde van los secretos, cómo se determina el puerto y qué tráfico no debe modificar el adaptador. La [guía de la actualización con Caddy](REFLEX_0_12_1.md) sigue disponible como registro del despliegue anterior.
+
+## Prueba en un servicio aislado
+
+Desde website_frontend:
+
+    docker build -t link-in-bio-native .
+    docker run --rm -p 127.0.0.1:8080:8080 -e PORT=8080 link-in-bio-native
+
+En Railway, usar un servicio separado apuntando a esta rama; no cambiar la rama del servicio actual. Configurar el acceso de solo lectura a Supabase mediante variables de ejecución. Para conservar sesiones entre reinicios, definir REFLEX_SECRET_KEY como secreto del entorno. Confirmar el tiempo de arranque, el HTML y WebSocket en el mismo dominio HTTPS, la sesión, los proyectos reales en portada, los artículos por enlace directo y el HTTP 404 de las rutas inexistentes. Medir el apagado del contenedor: el ensayo local del proceso no sustituye la verificación del servicio desplegado.
+
+## Resultado de esta implementación
+
+- Ruff (formato y lint), mypy y 180 pruebas de pytest pasaron.
+- Chromium ejecutó el arranque mediante start.sh en PORT=18123: portada con un registro de Supabase simulado, cookie HttpOnly, filtro reactivo a través del WebSocket del mismo puerto y artículo accesible directamente y al recargar.
+- GET y HEAD devuelven 404 para rutas inexistentes y para las rutas FastAPI que no son públicas. /ping sigue respondiendo 200. El proceso local cerró normalmente con SIGTERM.
+- Falta validar la imagen Docker en un servicio de ensayo de Railway con HTTPS y datos reales. No se modificó ni redesplegó el servicio de producción.

@@ -89,7 +89,8 @@ class _ApiOptions(TypedDict):
 
 
 api_url = _normalize_api_url(os.getenv("API_URL"))
-# Leave the default unset so Reflex derives it from the selected port.
+# Sin API_URL explícita, Reflex usa el puerto elegido por start.sh.
+# Fijar localhost:8000 aquí rompe los eventos cuando Railway usa otro puerto.
 api_options: _ApiOptions = {} if api_url is None else {"api_url": api_url}
 
 config = rx.Config(

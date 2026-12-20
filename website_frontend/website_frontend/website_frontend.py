@@ -11,6 +11,7 @@ import website_frontend.pages.not_found  # noqa: F401
 import website_frontend.styles.styles as styles
 from website_frontend.api.api import fastapi_app
 from website_frontend.integrations.observability import configure_application_logging
+from website_frontend.shared.http_status import preserve_not_found_status
 
 configure_application_logging()
 
@@ -38,8 +39,9 @@ app = rx.App(
             """
         ),
     ],
-    # The old public proxy did not serve these custom APIs. Keep them dev-only.
+    # Caddy no publicaba las rutas FastAPI personalizadas. Siguen solo en dev;
+    # en producción el adaptador conserva las páginas de error con HTTP 404.
     api_transformer=fastapi_app
     if environment.environment.REFLEX_ENV_MODE.get() == "dev"
-    else None,
+    else preserve_not_found_status,
 )
