@@ -41,3 +41,9 @@ El 19 de diciembre de 2026 (hora de Colombia), Railway construyó y ejecutó la 
 - La portada cargó el perfil y cuatro proyectos desde Supabase real. El filtro del blog cambió la lista y un artículo abrió y recargó directamente.
 - HTTPS entregó una cookie `Secure` y `HttpOnly`. El WebSocket negoció Reflex 0.12.1 en el mismo dominio. `/ping` y las páginas conocidas respondieron 200; las rutas inexistentes y la API no pública respondieron 404 tanto para GET como para HEAD.
 - Producción conservó el despliegue con Caddy. Solo el servicio de ensayo quedó configurado para suspenderse por inactividad. El apagado con SIGTERM se verificó localmente, no en Railway. Las sesiones del ensayo usan una clave temporal; un despliegue persistente debe configurar su propia `REFLEX_SECRET_KEY`.
+
+## Paso a producción
+
+La migración aplica el mismo código que se validó en el ensayo, sin cambiar el dominio ni la base de datos. El servicio principal conserva una réplica y sigue sirviendo `PORT=8080`. Se configura `/ping` con hasta 180 segundos de espera para que Railway no sustituya el despliegue activo hasta que arranque el contenedor nuevo. `REFLEX_DEPLOY_URL` coincide con el origen HTTPS público y `REFLEX_SECRET_KEY` se configura únicamente en Railway, sin guardar su valor en el repositorio.
+
+Después de desplegar, comprobar el commit activo, los proyectos y el perfil cargados desde Supabase, los WebSockets en el mismo dominio, la cookie de sesión HTTPS, el filtro del blog, la recarga directa de un artículo y el HTTP 404 de las rutas que no se publican. Si la versión nueva falla, la referencia estable anterior es `d549568` (Reflex 0.12.1 con Caddy). Volver a ese despliegue en Railway y revertir el cambio de arquitectura en Git sin reescribir el historial. El servicio de ensayo permanece separado y fijado al commit probado.
