@@ -1,8 +1,10 @@
 # Link in Bio: modo nativo de un solo puerto
 
+**Estado actual:** producción ya usa Reflex 0.12.1 en modo nativo de un solo puerto. La descripción inicial se conserva como registro del ensayo previo a la migración. Para operar los servicios y promover cambios, consultar [Ambientes y ramas](AMBIENTES_Y_RAMAS.md) y [CI y operación](CI_Y_DESPLIEGUE.md).
+
 ## Qué cambia y por qué
 
-La rama de prueba parte de la actualización de Reflex 0.12.1 ya validada con Caddy. El despliegue actual ya expone un puerto público, pero Caddy y Reflex funcionan por separado dentro del contenedor. En esta variante, Reflex sirve por sí mismo el HTML, los assets y el backend, incluidos los eventos WebSocket, en el mismo puerto. Se elimina Caddy de la variante, no del servicio activo en Railway.
+La rama de prueba partió de la actualización de Reflex 0.12.1 ya validada con Caddy. El despliegue anterior ya exponía un puerto público, pero Caddy y Reflex funcionaban por separado dentro del contenedor. En esta variante, Reflex sirve por sí mismo el HTML, los assets y el backend, incluidos los eventos WebSocket, en el mismo puerto. Durante el ensayo se quitó Caddy solo de la variante; después se promovió ese modo a producción.
 
 ## Archivos y decisiones
 
@@ -32,7 +34,7 @@ En Railway, usar un servicio separado apuntando a esta rama; no cambiar la rama 
 - Ruff (formato y lint), mypy y 180 pruebas de pytest pasaron.
 - Chromium ejecutó el arranque mediante start.sh en PORT=18123: portada con un registro de Supabase simulado, cookie HttpOnly, filtro reactivo a través del WebSocket del mismo puerto y artículo accesible directamente y al recargar.
 - GET y HEAD devuelven 404 para rutas inexistentes y para las rutas FastAPI que no son públicas. /ping sigue respondiendo 200. El proceso local cerró normalmente con SIGTERM.
-- Falta validar la imagen Docker en un servicio de ensayo de Railway con HTTPS y datos reales. No se modificó ni redesplegó el servicio de producción.
+- En esta fase local aún faltaba validar la imagen Docker en Railway con HTTPS y datos reales. Esa comprobación se hizo en la fase siguiente.
 
 ## Resultado del ensayo en Railway
 
@@ -46,4 +48,4 @@ El 19 de diciembre de 2026 (hora de Colombia), Railway construyó y ejecutó la 
 
 La migración aplica el mismo código que se validó en el ensayo, sin cambiar el dominio ni la base de datos. El servicio principal conserva una réplica y sigue sirviendo `PORT=8080`. Se configura `/ping` con hasta 180 segundos de espera para que Railway no sustituya el despliegue activo hasta que arranque el contenedor nuevo. `REFLEX_DEPLOY_URL` coincide con el origen HTTPS público y `REFLEX_SECRET_KEY` se configura únicamente en Railway, sin guardar su valor en el repositorio.
 
-Después de desplegar, comprobar el commit activo, los proyectos y el perfil cargados desde Supabase, los WebSockets en el mismo dominio, la cookie de sesión HTTPS, el filtro del blog, la recarga directa de un artículo y el HTTP 404 de las rutas que no se publican. Si la versión nueva falla, la referencia estable anterior es `d549568` (Reflex 0.12.1 con Caddy). Volver a ese despliegue en Railway y revertir el cambio de arquitectura en Git sin reescribir el historial. El servicio de ensayo permanece separado y fijado al commit probado.
+Después de desplegar, comprobar el commit activo, los proyectos y el perfil cargados desde Supabase, los WebSockets en el mismo dominio, la cookie de sesión HTTPS, el filtro del blog, la recarga directa de un artículo y el HTTP 404 de las rutas que no se publican. Si la versión nueva falla, la referencia estable anterior es `d549568` (Reflex 0.12.1 con Caddy). Volver a ese despliegue en Railway y revertir el cambio de arquitectura en Git sin reescribir el historial. Después del ensayo, el servicio de pruebas se renombró a `link-in-bio-desarrollo`; el estado actual y la rama prevista están en la [guía de ambientes](AMBIENTES_Y_RAMAS.md).
