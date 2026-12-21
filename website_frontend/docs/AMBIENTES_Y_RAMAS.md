@@ -1,32 +1,40 @@
 # Ambientes y promoción de cambios
 
-## Servicios y aislamiento actual
+## Servicios
 
-| Uso | Servicio Railway | Rama GitHub | URL |
+| Uso | Servicio Railway | Rama prevista | URL |
 | --- | --- | --- | --- |
 | Producción pública | `link-in-bio` | `produccion` | [Producción](https://link-in-bio-production.up.railway.app/) |
-| Desarrollo y pruebas | `link-in-bio-desarrollo` (antes `link-in-bio-reflex-trial`) | `desarrollo` (rama destino de la configuración) | [Desarrollo](https://link-in-bio-reflex-trial-production.up.railway.app/) |
+| Desarrollo y pruebas | `link-in-bio-desarrollo` (antes `link-in-bio-reflex-trial`) | `desarrollo` | [Desarrollo](https://link-in-bio-reflex-trial-production.up.railway.app/) |
 
-Hoy son servicios separados dentro del mismo entorno `production` de Railway. No es un entorno Railway independiente ni una base de datos separada. El servicio de desarrollo puede dormir cuando está inactivo y su primera carga puede tardar; se conserva su URL existente y su acceso de lectura a Supabase. No usar esta configuración compartida para probar escrituras o migraciones. Si eso hace falta, provisionar datos y credenciales aislados primero.
+Los servicios están separados, pero comparten el entorno `production` de Railway y el acceso de lectura a Supabase. Desarrollo puede suspenderse por inactividad y conserva su URL original. **No usar ese servicio para probar escrituras o migraciones:** primero aislar datos y credenciales. No copiar valores sensibles al repositorio.
 
-Ambos servicios usan el Dockerfile de `website_frontend`, Reflex en puerto único y `/ping` como chequeo de salud. No copiar variables sensibles a GitHub ni a la documentación. La rama `prueba/reflex-0.12.1-puerto-unico` queda como referencia histórica y para recuperación del servicio de pruebas.
+Ambos se construyen desde `website_frontend` y usan el modo nativo de un solo puerto y `/ping` como chequeo de salud. La rama `prueba/reflex-0.12.1-puerto-unico` se conserva como referencia histórica, no como destino para cambios nuevos. La [guía de despliegue](CI_Y_DESPLIEGUE.md) explica cómo verificar la rama y el commit que realmente se desplegó.
 
-## Flujo recomendado
+## Flujo de trabajo
 
-`feature/<area>/<tema> → desarrollo → produccion`
+`feature/<área>/<tema> → desarrollo → produccion`
 
-1. Crear la rama desde `desarrollo`. Ejemplos: `feature/ci/mejorar-checks`, `feature/ui/tarjetas-proyectos`. Si hace falta coordinar una versión, usar `release/<version>`; para correcciones normales basta una feature.
-2. Abrir PR hacia `desarrollo` y esperar Ruff, mypy y pytest en verde antes de fusionar. Mantener el workflow de GitHub dedicado solo a verificaciones y dejar el despliegue en Railway.
-3. En el servicio de desarrollo, verificar que Railway desplegó el commit esperado, que `/ping` responda y que la portada, las interacciones y la lectura de destacados funcionen.
-4. Abrir PR de `desarrollo` a `produccion`, esperar el CI de ese PR y promocionar con **merge commit** (si está habilitado). Entre ramas permanentes conserva el ancestro común y hace más claras las siguientes promociones. Evitar unir cambios no validados en este PR.
-5. Confirmar el CI del push, el despliegue y `/ping` en producción. No usar producción para probar cambios de código o configuración.
+1. Crear la rama desde `desarrollo`. Ejemplos: `feature/ci/mejorar-checks`, `feature/ui/tarjetas-proyectos`. Si se necesita preparar una versión, usar `release/<versión>` y pasar también por `desarrollo`.
+2. Abrir un PR a `desarrollo` con el motivo, los archivos afectados, la prueba ejecutada y cualquier paso de recuperación. Esperar **Ruff, mypy y pytest** en verde. Para una feature autocontenida se puede usar *squash merge*.
+3. Si cambia el comportamiento de la app, confirmar en el servicio de desarrollo el SHA exacto que se probó. Revisar `/ping`, portada y la funcionalidad afectada. No tomar un CI verde como evidencia de que Railway ejecuta el commit nuevo.
+4. Abrir un PR de `desarrollo` a `produccion`. Revisar el diff completo: el PR promociona todos los cambios incluidos en esa rama. Esperar **Ruff, mypy y pytest** y **Origen de promoción**. Usar *merge commit* entre las dos ramas permanentes para conservar su historia compartida.
+5. Tras fusionar, verificar CI de tipo `push`, servicio, SHA efectivo y pruebas de humo en producción. Si Railway no inicia el despliegue, seguir el procedimiento de [CI y operación](CI_Y_DESPLIEGUE.md); no aplicar cambios de configuración pendientes como atajo.
 
-**Importante:** hasta que se resuelva el [incidente de Wait for CI](https://station.railway.com/questions/wait-for-ci-turns-off-after-applying-the-9d8d1ce7), no asumir que Railway bloquea el despliegue automático por un CI fallido. El control previo es revisar el resultado **antes** de fusionar. Este flujo no cambia por sí solo las reglas de protección de ramas en GitHub.
+## Qué hace cumplir GitHub
 
-## Validación del origen de promoción
+| Control | Alcance y comportamiento |
+| --- | --- |
+| [Link in Bio · PR y CI](https://github.com/deivisaherreraj/link-in-bio/settings/rules/30063195) | `desarrollo` y `produccion`: PR obligatorio, **Ruff, mypy y pytest** requerido desde GitHub Actions, sin *force push* ni eliminación de las ramas protegidas. |
+| [Link in Bio · Origen de promoción](https://github.com/deivisaherreraj/link-in-bio/settings/rules/30084144) | Solo `produccion`: exige **Origen de promoción** desde GitHub Actions. El origen válido es `desarrollo` del mismo repositorio; una rama directa o una rama homónima de un fork no cumple el flujo. |
+| [Link in Bio · Evento de promoción](https://github.com/deivisaherreraj/link-in-bio/settings/actions/rules/37152) | Política de Actions independiente y limitada a `.github/workflows/origen-promocion.yml` y al evento `pull_request_target`. No habilita ese evento para otros workflows. |
 
-El check **Origen de promoción** permite únicamente PRs a `produccion` cuya rama de origen sea `desarrollo` del mismo repositorio. No acepta PRs directos de una feature ni una rama homónima de un fork. GitHub toma el workflow de la rama base (`pull_request_target`): compara metadatos, no hace checkout ni ejecuta código del PR y no pide permisos al token.
+El workflow de promoción se ejecuta desde la rama confiable de GitHub y compara únicamente los metadatos del PR. Mantener `permissions: {}`; no hacer *checkout* de la rama propuesta, ejecutar su código ni añadir secretos. El nombre `feature/<área>/<tema>` es una **convención**, no una regla de admisión a `desarrollo`.
 
-Para incorporarlo sin bloquear la primera promoción: primero fusionar el workflow mediante el PR normal de `desarrollo` a `produccion`, luego comprobar que el check se ejecuta y reporta su resultado en PRs hacia `produccion`. Solo entonces exigir **Origen de promoción** en un ruleset separado que aplique únicamente a `produccion`, seleccionando GitHub Actions como origen si está disponible. Mantener **Ruff, mypy y pytest** como check obligatorio de ambas ramas; no exigir Origen de promoción en `desarrollo`.
+**Evidencia:** [PR #4](https://github.com/deivisaherreraj/link-in-bio/pull/4) incorporó el workflow a producción. El [PR #5](https://github.com/deivisaherreraj/link-in-bio/pull/5) desde una feature falló el check requerido aun con CI en verde. El [PR #7](https://github.com/deivisaherreraj/link-in-bio/pull/7) desde `desarrollo` quedó habilitado para fusionar con los checks aprobados. Ambos PR de verificación se cerraron sin fusionar.
 
-Si falta el check de origen, revisar en GitHub que el PR tenga base `produccion` y que el workflow esté en esa rama. Un CI verde no sustituye el check de origen. Si el check se ejecuta y falla, cerrar el PR directo y abrir uno hacia `desarrollo`; no omitir la protección para fusionarlo.
+### Si falta o falla el check de origen
+
+- **Falla:** verificar que el PR se abra desde `desarrollo` del mismo repositorio. Si salió de una feature, abrir el PR hacia `desarrollo` en lugar de saltar el control.
+- **No aparece o queda en espera:** comprobar base, reglas efectivas, origen del check y el resultado de **Promoción a producción** en Actions. En un repositorio público GitHub [restringe `pull_request_target` por defecto](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target); revisar la política limitada a este archivo, no una excepción general.
+- **Recuperación:** si una incidencia del check impide promover cambios válidos, intervenir solo con autorización. Deshabilitar temporalmente el ruleset de **Origen de promoción**, no la protección base de PR y CI. Restaurarlo tras repetir la prueba positiva y negativa.
