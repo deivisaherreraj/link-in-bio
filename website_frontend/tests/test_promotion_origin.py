@@ -25,7 +25,10 @@ def run_workflow_step(step: str, shell_name: str, env: dict[str, str]) -> int:
         workflow,
     )
     assert section is not None
-    block = re.search(r"(?m)^        run: \\|\\n((?:^ {10}[^\\n]*\\n)+)", section.group(1))
+    block = re.search(
+        r"(?m)^        run: \|\n((?:^ {10}[^\n]*\n)+)",
+        section.group(1),
+    )
     assert block is not None
 
     result = subprocess.run(
@@ -53,7 +56,8 @@ def test_promotion_validates_same_repository_and_exact_branch(
     base_repo: str, head_repo: str, head_ref: str, expected: int
 ) -> None:
     env = {"BASE_REPO": base_repo, "HEAD_REPO": head_repo, "HEAD_REF": head_ref}
-    assert run_workflow_step("Validar rama y repositorio de origen", "sh", env) == expected
+    status = run_workflow_step("Validar rama y repositorio de origen", "sh", env)
+    assert status == expected
 
 
 @pytest.mark.parametrize(
