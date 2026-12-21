@@ -21,3 +21,9 @@ Ingeniero de sistemas con una sólida experiencia de más de 10 años en el camp
 ### En mi perfil de GitHub tienes más información
 
 [![Web](https://img.shields.io/badge/GitHub-DHerreraJDev-14a1f0?style=for-the-badge&logo=github&logoColor=white&labelColor=101010)](https://github.com/deivisaherreraj)
+
+## Documentación técnica
+
+- [Ambientes y flujo de ramas](website_frontend/docs/AMBIENTES_Y_RAMAS.md): servicios, protección de GitHub y secuencia de promoción.
+- [CI y operación en Railway](website_frontend/docs/CI_Y_DESPLIEGUE.md): verificación, despliegue, resolución de problemas y reversión.
+- [Reflex en un solo puerto](website_frontend/docs/REFLEX_PUERTO_UNICO.md): decisiones, archivos y resultados de la migración.
