@@ -5,18 +5,21 @@ on:
   pull_request_target:
     branches:
       - produccion
+      - desarrollo
     types: [opened, reopened, synchronize, edited]
 
 permissions: {}
 
 jobs:
-  promotion-origin:
-    name: Origen de promoción
+  validate:
+    # Publicar solo el nombre del check que corresponde a esta base.
+    name: ${{ github.base_ref == 'produccion' && 'Origen de promoción' || 'Nombre de rama de integración' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       # No descargar ni ejecutar código del PR: solo leer metadatos del evento.
       - name: Validar rama y repositorio de origen
+        if: github.base_ref == 'produccion'
         shell: sh
         env:
           BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
@@ -27,4 +30,20 @@ jobs:
             exit 0
           fi
           echo "::error::Solo se permite promover desde desarrollo del mismo repositorio."
+          exit 1
+
+      # Los forks pueden proponer cambios; aquí solo se valida el nombre.
+      - name: Validar nombre de la rama
+        if: github.base_ref == 'desarrollo'
+        shell: bash
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          LC_ALL: C
+        run: |
+          slug='[a-z0-9]+(-[a-z0-9]+)*'
+          topic='[a-z0-9]+([.-][a-z0-9]+)*'
+          if [[ "$HEAD_REF" =~ ^feature/${slug}/${topic}$ ]]; then
+            exit 0
+          fi
+          echo "::error::Usa feature/<area>/<tema> en minúsculas ASCII; los puntos solo se permiten dentro del tema."
           exit 1
