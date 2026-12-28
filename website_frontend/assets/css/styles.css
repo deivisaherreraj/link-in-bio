@@ -28,24 +28,11 @@
 }
 
 .animate-scroll {
-  animation-name: scroll;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  animation-direction: var(--animation-direction, forwards);
-  animation-duration: var(--animation-duration, 40s);
+  animation: scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite;
 }
 
 .scroller:hover .animate-scroll {
   animation-play-state: paused;
-}
-
-@keyframes scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
 }
 
 /* Infinite Scroll Animation */
@@ -63,10 +50,6 @@
   50% {
     opacity: 0;
   }
-}
-
-.animate-scroll {
-  animation: scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite;
 }
 
 .blink {
@@ -528,5 +511,49 @@
 
   50% {
     opacity: 0.4;
+  }
+}
+
+/* ============================================
+  REDUCED MOTION
+  Stops every infinite animation and shows the carousel
+  as a static, wrapped list. The duplicated items that only
+  exist to close the infinite loop are hidden.
+============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scroll,
+  .blink,
+  .status-badge.is-active,
+  .status-badge.is-hiring,
+  .status-badge.is-paused,
+  .status-badge.is-consulting,
+  .status-badge.is-fulltime,
+  .status-badge.is-learning,
+  .status-badge.is-traveling,
+  .status-badge.is-maintenance,
+  .status-badge.is-streaming,
+  .status-badge.is-focus,
+  .animate-pulse-dev,
+  .animate-fade-migration,
+  .animate-glow-testing,
+  .animate-pulse-deploying,
+  .animate-fade-paused {
+    animation: none !important;
+  }
+
+  .scroller {
+    mask-image: none;
+  }
+
+  .animate-scroll {
+    flex-wrap: wrap !important;
+    justify-content: center;
+    width: 100% !important;
+    transform: none !important;
+  }
+
+  .scroller-clone {
+    display: none !important;
   }
 }
