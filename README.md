@@ -1,7 +1,7 @@
 # Link in Bio
 
-[![Python](https://img.shields.io/badge/Python-3.11+-yellow?style=for-the-badge&logo=python&logoColor=white&labelColor=101010)](https://python.org)
-[![Reflex](https://img.shields.io/badge/Reflex-0.3.10+-5646ED?style=for-the-badge&logo=reflex&logoColor=white&labelColor=101010)](https://reflex.dev)
+[![Python](https://img.shields.io/badge/Python-3.12+-yellow?style=for-the-badge&logo=python&logoColor=white&labelColor=101010)](https://python.org)
+[![Reflex](https://img.shields.io/badge/Reflex-0.12.1-5646ED?style=for-the-badge&logo=reflex&logoColor=white&labelColor=101010)](https://reflex.dev)
 [![HTML](https://img.shields.io/badge/HTML-orange?style=for-the-badge&logo=html5&logoColor=white&labelColor=101010)](https://developer.mozilla.org/es/docs/Web/HTML)
 [![CSS](https://img.shields.io/badge/CSS-blue?style=for-the-badge&logo=css3&logoColor=white&labelColor=101010)](https://developer.mozilla.org/es/docs/Web/CSS)
 [![JavaScript](https://img.shields.io/badge/JavaScript-yellow?style=for-the-badge&logo=javascript&logoColor=white&labelColor=101010)](https://developer.mozilla.org/es/docs/Web/JavaScript)
@@ -27,3 +27,4 @@ Ingeniero de sistemas con una sólida experiencia de más de 10 años en el camp
 - [Ambientes y flujo de ramas](website_frontend/docs/AMBIENTES_Y_RAMAS.md): servicios, protección de GitHub y secuencia de promoción.
 - [CI y operación en Railway](website_frontend/docs/CI_Y_DESPLIEGUE.md): verificación, despliegue, resolución de problemas y reversión.
 - [Reflex en un solo puerto](website_frontend/docs/REFLEX_PUERTO_UNICO.md): decisiones, archivos y resultados de la migración.
+- [Registros históricos](website_frontend/docs/historico/): ensayos previos que ya no describen la operación actual.
