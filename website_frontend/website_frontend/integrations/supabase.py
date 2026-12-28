@@ -3,7 +3,7 @@ import os
 from collections.abc import Mapping
 
 import dotenv
-from supabase import Client, create_client
+from supabase import Client, ClientOptions, create_client
 
 import website_frontend.constants.featured_constants as featured_const
 from website_frontend.integrations.observability import log_fail_closed_event
@@ -19,6 +19,9 @@ from website_frontend.shared.urls import (
 
 logger = logging.getLogger(__name__)
 
+# Upper bound for a PostgREST request; the SDK default is 120 seconds.
+REQUEST_TIMEOUT_SECONDS = 10
+
 SOCIAL_LINK_SECTIONS: tuple[SocialLinkSection, ...] = (
     "work",
     "community",
@@ -33,9 +36,44 @@ class SupabaseAPI:
     SUPABASE_URL = os.environ.get("SUPABASE_URL")
     SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
 
+    supabase: Client
+
     def __init__(self) -> None:
-        if self.SUPABASE_URL is not None and self.SUPABASE_KEY is not None:
-            self.supabase: Client = create_client(self.SUPABASE_URL, self.SUPABASE_KEY)
+        # The client is created on first use so that importing a service never
+        # fails because of missing or invalid configuration.
+        self._client_initialized = False
+
+    def _create_client(self) -> Client | None:
+        if self.SUPABASE_URL is None or self.SUPABASE_KEY is None:
+            return None
+
+        try:
+            return create_client(
+                self.SUPABASE_URL,
+                self.SUPABASE_KEY,
+                ClientOptions(postgrest_client_timeout=REQUEST_TIMEOUT_SECONDS),
+            )
+        except Exception as exc:
+            log_fail_closed_event(
+                logger,
+                event="supabase_client_init_failed_closed",
+                integration="supabase",
+                operation="client_init",
+                context={"error_type": type(exc).__name__},
+            )
+            return None
+
+    def _get_client(self) -> Client | None:
+        # Initialization runs once: a configuration error does not change until
+        # the process restarts, so it is not retried on every request.
+        if not self._client_initialized:
+            self._client_initialized = True
+            if not hasattr(self, "supabase"):
+                client = self._create_client()
+                if client is not None:
+                    self.supabase = client
+
+        return getattr(self, "supabase", None)
 
     def _normalize_technologies(self, raw_value: object) -> list[str]:
         """
@@ -261,12 +299,13 @@ class SupabaseAPI:
         )
 
     def featured(self) -> list[Featured]:
-        if not hasattr(self, "supabase"):
+        client = self._get_client()
+        if client is None:
             return []
 
         try:
             response = (
-                self.supabase.table("featured")
+                client.table("featured")
                 .select("*")
                 .order("init_date", desc=True)
                 .limit(4)
@@ -298,11 +337,12 @@ class SupabaseAPI:
             return []
 
     def profile(self, fallback: Profile | None = None) -> Profile | None:
-        if not hasattr(self, "supabase"):
+        client = self._get_client()
+        if client is None:
             return None
 
         try:
-            response = self.supabase.table("profile").select("*").limit(1).execute()
+            response = client.table("profile").select("*").limit(1).execute()
 
             if not isinstance(response.data, list) or len(response.data) == 0:
                 return None
@@ -387,11 +427,12 @@ class SupabaseAPI:
             return None
 
     def social_links(self) -> list[SocialLink]:
-        if not hasattr(self, "supabase"):
+        client = self._get_client()
+        if client is None:
             return []
 
         try:
-            response = self.supabase.table("social_links").select("*").execute()
+            response = client.table("social_links").select("*").execute()
 
             if not isinstance(response.data, list) or len(response.data) == 0:
                 return []

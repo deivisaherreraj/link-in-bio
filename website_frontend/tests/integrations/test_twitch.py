@@ -131,13 +131,100 @@ def test_generate_token_fails_closed_on_json_failure(monkeypatch, caplog):
 
 def test_token_valid_depends_on_current_time(monkeypatch):
     api = twitch.TwitchAPI()
-    api.token_exp = 150
+    api.token_exp = 150 + twitch.TOKEN_EXPIRY_MARGIN_SECONDS
 
     monkeypatch.setattr(twitch.time, "time", lambda: 100)
     assert api.token_valid() is True
 
     monkeypatch.setattr(twitch.time, "time", lambda: 200)
     assert api.token_valid() is False
+
+
+def test_token_is_refreshed_before_it_expires(monkeypatch):
+    api = twitch.TwitchAPI()
+    api.token = "token-123"
+    api.token_exp = 1000
+
+    monkeypatch.setattr(
+        twitch.time, "time", lambda: 1000 - twitch.TOKEN_EXPIRY_MARGIN_SECONDS - 1
+    )
+    assert api.token_valid() is True
+
+    monkeypatch.setattr(
+        twitch.time, "time", lambda: 1000 - twitch.TOKEN_EXPIRY_MARGIN_SECONDS
+    )
+    assert api.token_valid() is False
+
+
+def test_live_clears_token_when_twitch_rejects_it(monkeypatch, caplog):
+    api = twitch.TwitchAPI()
+    api.token = "revoked-token"
+    api.token_exp = 999
+
+    monkeypatch.setattr(api, "token_valid", lambda: True)
+    monkeypatch.setattr(
+        twitch.requests,
+        "get",
+        lambda url, params, headers, timeout: StubResponse(
+            401, {"error": "Unauthorized", "status": 401}
+        ),
+    )
+
+    with caplog.at_level("WARNING"):
+        result = api.live("dherrerajdev")
+
+    assert result == api._offline_live()
+    assert api.token is None
+    assert api.token_exp == 0
+    assert caplog.records[-1].event == "twitch_live_fetch_failed_closed"
+    assert caplog.records[-1].status_code == 401
+
+
+def test_live_requests_a_new_token_after_a_rejected_one(monkeypatch):
+    api = twitch.TwitchAPI()
+    api.token = "revoked-token"
+    api.token_exp = 10_000
+    posts: list[bool] = []
+    authorizations: list[str] = []
+
+    def fake_post(url, data, timeout):
+        posts.append(True)
+        return StubResponse(200, {"access_token": "fresh-token", "expires_in": 3600})
+
+    def fake_get(url, params, headers, timeout):
+        authorizations.append(headers["Authorization"])
+        if headers["Authorization"] == "Bearer revoked-token":
+            return StubResponse(401, {"error": "Unauthorized"})
+        return StubResponse(200, {"data": []})
+
+    monkeypatch.setattr(twitch.time, "time", lambda: 100)
+    monkeypatch.setattr(twitch.requests, "post", fake_post)
+    monkeypatch.setattr(twitch.requests, "get", fake_get)
+
+    api.live("dherrerajdev")
+    api.live("dherrerajdev")
+
+    assert authorizations == ["Bearer revoked-token", "Bearer fresh-token"]
+    assert posts == [True]
+
+
+def test_live_keeps_token_for_non_auth_errors(monkeypatch):
+    api = twitch.TwitchAPI()
+    api.token = "valid-token"
+    api.token_exp = 999
+
+    monkeypatch.setattr(api, "token_valid", lambda: True)
+    monkeypatch.setattr(
+        twitch.requests,
+        "get",
+        lambda url, params, headers, timeout: StubResponse(500, {}),
+    )
+
+    result = api.live("dherrerajdev")
+
+    assert result == api._offline_live()
+    assert api.token == "valid-token"
+    assert api.token_exp == 999
 
 
 def test_live_returns_offline_when_token_json_is_malformed(monkeypatch):
