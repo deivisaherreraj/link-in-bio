@@ -18,10 +18,36 @@ su evaluación e implementación. No sustituye la documentación operativa.
 
 ## Metadatos
 
-El bloque YAML inicial contiene todas las claves de la plantilla. ID único e
-inmutable; fechas ISO `YYYY-MM-DD`, preferiblemente entre comillas; usar `null`
-cuando un dato aún no exista. Los valores aceptados de `kind` son `radar`,
-`improvement`, `test` y `architecture`.
+El bloque YAML inicial contiene exactamente las siguientes 12 claves, una vez
+cada una y sin claves adicionales. Usar escalares de una línea: cadenas entre
+comillas dobles, `null` para datos todavía desconocidos y los valores de
+`kind` y `status` como enumeraciones.
+
+- `id` (único, estable), `title`, `kind` (`radar`, `improvement`, `test`, `architecture`), `status`.
+- `created_at`, `updated_at`, `reviewed_by`, `reviewed_at`: usar fechas ISO
+  `YYYY-MM-DD` entre comillas dobles; la fecha inicial coincide con el nombre del
+  archivo y `created_at <= updated_at`. Registrar revisor y fecha juntos;
+  `reviewed_at` debe estar entre ambas fechas. Los estados `reviewed`,
+  `accepted`, `in_progress`, `implemented` y `verified` exigen estos datos.
+- `base_commit`: SHA completo de 40 caracteres hexadecimales en minúsculas del
+  commit analizado; obligatorio en propuestas reales (`null` solo en la plantilla).
+- `implementation_pr`, `implementation_commit`: enlace del PR de
+  implementación y SHA completo del commit de implementación cuando exista;
+  no utilizar el PR exclusivamente documental como evidencia de implementación.
+- `verification`: `null` si todavía no se ejecutaron comprobaciones; de lo
+  contrario, una cadena de una línea entre comillas dobles, con uno de los
+  prefijos `passed:`, `failed:` o `blocked:` y una referencia de evidencia
+  no vacía. No usar mapas YAML ni listas. Ejemplo de formato:
+  `verification: "passed: <referencia de evidencia>"` (sustituir el marcador
+  por evidencia real). Registrar comandos, fecha, resultado y evidencia
+  detallada en el cuerpo o historial del documento.
+
+Para marcar `verified` se requiere el SHA completo real integrado en desarrollo
+en `implementation_commit` y evidencia de pruebas de aceptación con
+`verification` de prefijo `passed:`; un PR por sí solo no basta. Si el
+SHA de integración aún no se conoce (p. ej., antes de un squash merge), mantener
+`implemented` y registrar `verified` posteriormente mediante un PR documental.
+No confundir verificación de desarrollo con publicación en producción.
 
 | Estado | Evidencia requerida |
 | --- | --- |
@@ -30,7 +56,7 @@ cuando un dato aún no exista. Los valores aceptados de `kind` son `radar`,
 | `accepted` | Aprobación explícita del propietario para implementar, registrada en el historial. |
 | `in_progress` | Trabajo iniciado con referencia a rama o PR. |
 | `implemented` | Código implementado; enlace de PR o commit verificable. |
-| `verified` | Integración y pruebas de aceptación aprobadas, registradas en `verification`. |
+| `verified` | Integración y pruebas de aceptación aprobadas; SHA integrado completo en `implementation_commit` y `verification` con prefijo `passed:`. |
 | `deferred` | Aplazamiento justificado. |
 | `rejected` | Descarte justificado. |
 | `superseded` | Propuesta sustituida con referencia a la nueva. |

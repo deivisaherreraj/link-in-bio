@@ -15,6 +15,8 @@ verification: null
 
 # Título de la propuesta
 
+> Plantilla: completar ID, título, fechas ISO entre comillas dobles, SHA base completo de 40 hexadecimales y campos aplicables antes de abrir el PR documental. No registrar aprobaciones ni resultados sin evidencia. Registrar `reviewed_at` entre `created_at` y `updated_at`; el revisor y su fecha se registran juntos.
+
 ## Contexto y versión analizada
 
 Qué problema u oportunidad existe, versión y rama examinadas.
@@ -35,7 +37,14 @@ Pasos pequeños, archivos relevantes, cambios y dependencias.
 ## Verificación y criterios de aceptación
 
 Comandos, escenarios, resultado esperado y evidencia real tras ejecutar;
-no marcar como ejecutado lo que solo se propone.
+no marcar como ejecutado lo que solo se propone. Mantener `verification: null`
+si no se ejecutaron comprobaciones; en otro caso, usar un escalar entre comillas
+dobles de una línea: `"passed: <referencia de evidencia>"`,
+`"failed: <referencia de evidencia>"` o `"blocked: <referencia de evidencia>"`.
+Registrar comandos, fechas, resultados y evidencia real en este apartado o el
+historial. `verified` exige el SHA completo del commit integrado en
+`implementation_commit` y evidencia `passed:`; si aún falta el SHA antes de
+un squash, completar el estado mediante un PR documental posterior.
 
 ## Riesgos y reversión
 
