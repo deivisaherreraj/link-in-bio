@@ -8,7 +8,7 @@ GitHub Actions valida y protege los merges; Railway construye y ejecuta la aplic
 | --- | --- |
 | `.github/workflows/ci-link-in-bio.yml` | **CI · Link in Bio** verifica PR y pushes a `desarrollo` y `produccion`; permite ejecución manual. Usa Python 3.12, uv fijado y `uv.lock`. Solo lee el repositorio; no despliega ni usa secretos de Railway. |
 | `.github/workflows/deploy-railway.yml` | Retirado para evitar un segundo camino de despliegue. Antes de eliminar credenciales antiguas, comprobar si otro workflow las utiliza. |
-| `.github/workflows/origen-promocion.yml` | Separa del CI de código dos checks basados solo en metadatos: origen para `produccion` y nombre de rama para `desarrollo`. Su alcance y la excepción limitada se describen en [Ambientes y ramas](AMBIENTES_Y_RAMAS.md). |
+| `.github/workflows/branch-policy.yml` (antes `origen-promocion.yml`) | Separa del CI de código dos checks basados solo en metadatos: origen para `produccion` y nombre de rama para `desarrollo`. La autorización del nuevo archivo y su transición se describen en [Política de ramas](../../docs/BRANCHING.md); no confundir el cambio de nombre en desarrollo con su activación en producción. |
 | `website_frontend/tests/test_deployment_contract.py`, `website_frontend/tests/test_promotion_origin.py` | Cubren el contrato de despliegue y ejecutan los pasos reales del shell para origen y nombre de rama; no dependen de una cuenta Railway. |
 | `README.md`, `website_frontend/docs/` | El README enlaza las guías; los documentos de Reflex conservan los archivos y las razones de cada cambio de runtime. |
 
