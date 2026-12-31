@@ -15,6 +15,11 @@ su evaluación e implementación. No sustituye la documentación operativa.
   de implementar o publicar.
 - Mantener contexto, versiones y enlaces oficiales, evidencia del repo con SHA,
   alcance, alternativas, archivos, pruebas, riesgos, reversión e historial.
+- Si la propuesta se beneficia de un ejemplo visual, usar la sección opcional de
+  la plantilla: boceto ASCII, diagrama o imagen autorizada con ruta relativa y
+  texto alternativo. Identificar los datos ficticios y separar el diseño propuesto
+  del comportamiento verificado. Omitir la sección cuando no aporte valor y no
+  añadir claves a los metadatos.
 
 ## Metadatos
 
