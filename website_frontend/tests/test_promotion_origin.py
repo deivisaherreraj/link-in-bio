@@ -7,10 +7,7 @@ from pathlib import Path
 import pytest
 
 WORKFLOW = (
-    Path(__file__).resolve().parents[2]
-    / ".github"
-    / "workflows"
-    / "branch-policy.yml"
+    Path(__file__).resolve().parents[2] / ".github" / "workflows" / "branch-policy.yml"
 )
 
 
@@ -112,8 +109,7 @@ def test_branch_policy_keeps_required_checks_and_metadata_only_contract() -> Non
     ]
     assert (
         "name: ${{ github.base_ref == 'produccion' && "
-        "'Origen de promoción' || 'Nombre de rama de integración' }}"
-        in workflow
+        "'Origen de promoción' || 'Nombre de rama de integración' }}" in workflow
     )
     assert "if: github.base_ref == 'produccion'" in workflow
     assert "if: github.base_ref == 'desarrollo'" in workflow
