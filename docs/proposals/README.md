@@ -56,15 +56,15 @@ No confundir verificación de desarrollo con publicación en producción.
 
 | Estado | Evidencia requerida |
 | --- | --- |
-| `proposed` | Propuesta pendiente de análisis. |
-| `reviewed` | Evaluación contra código vigente, con agente/revisor, fecha y conclusión; leer no basta. |
-| `accepted` | Aprobación explícita del propietario para implementar, registrada en el historial. |
-| `in_progress` | Trabajo iniciado con referencia a rama o PR. |
-| `implemented` | Código implementado; enlace de PR o commit verificable. |
-| `verified` | Integración y pruebas de aceptación aprobadas; SHA integrado completo en `implementation_commit` y `verification` con prefijo `passed:`. |
-| `deferred` | Aplazamiento justificado. |
-| `rejected` | Descarte justificado. |
-| `superseded` | Propuesta sustituida con referencia a la nueva. |
+| proposed | Propuesta pendiente de análisis. |
+| reviewed | Evaluación contra código vigente, con agente/revisor, fecha y conclusión; leer no basta. |
+| accepted | Aprobación explícita del propietario para implementar, registrada en el historial. |
+| in_progress | Trabajo iniciado con referencia a rama o PR. |
+| implemented | Código implementado; enlace de PR o commit verificable. |
+| verified | Integración y pruebas de aceptación aprobadas; SHA integrado completo en `implementation_commit` y `verification` con prefijo `passed:`. |
+| deferred | Aplazamiento justificado. |
+| rejected | Descarte justificado. |
+| superseded | Propuesta sustituida con referencia a la nueva. |
 
 Registrar cada transición en el historial con fecha, decisión, responsable y
 evidencia. `reviewed` no autoriza pasar a `accepted`: eso corresponde al propietario.
@@ -74,20 +74,31 @@ propuesta aplazada, documentar la decisión y volver al estado apropiado.
 
 ## Uso por agentes CLI
 
-Leer este documento, la [política de ramas](../BRANCHING.md) y la propuesta
-referenciada. Contrastar hechos con el HEAD actual y fuentes oficiales. Registrar
-la evaluación y actualizar `status`, `reviewed_by`, `reviewed_at` y `updated_at`.
-No implementar, cambiar cuentas ni desplegar sin aprobación explícita.
+Antes de operar sobre esta carpeta, cargar la skill local
+[`proposal-workflow`](../../.agents/skills/proposal-workflow/SKILL.md)
+y comprobar la [política de ramas](../BRANCHING.md). Si el agente no descubre
+skills, abrir ese archivo explícitamente.
+
+- Inventariar o priorizar propuestas es una consulta de solo lectura por defecto.
+- Registrar una evaluación requiere autorización de escritura documental y
+  evidencia del código vigente. No equivale a autorizar la implementación.
+- Implementar únicamente el alcance seleccionado y aprobado por el propietario;
+  verificar las pruebas pertinentes y actualizar la misma propuesta con evidencia.
+- No fusionar, promover, cambiar cuentas ni desplegar sin autorización explícita.
+- Validar el contrato de metadatos y el índice desde `website_frontend` con
+  `uv run --locked pytest tests/test_proposal_metadata.py`. Es una comprobación
+  estructural; no prueba por sí sola que una referencia represente evidencia real.
 
 ## Índice
 
-| Propuesta | Estado |
+| ID | Propuesta |
 | --- | --- |
-| [Compatibilidad Reflex 0.12.1.post1](2026-12-23-reflex-post1-compatibility.es.md) | `proposed` |
-| [Arquitectura, SOLID y buenas prácticas](2026-12-26-architecture-solid.es.md) | `proposed` |
-| [Catálogo y cobertura de rutas del blog](2026-12-28-blog-catalog-route-coverage.es.md) | `proposed` |
-| [Seguridad y compatibilidad Bun](2026-12-30-bun-runtime-security.es.md) | `proposed` |
-| [Aislamiento de URL malformadas](2026-12-31-malformed-url-row-isolation.es.md) | `proposed` |
+| LIB-2026-12-23-REFLEX-POST1 | [Compatibilidad controlada de Reflex 0.12.1.post1](2026-12-23-reflex-post1-compatibility.es.md) |
+| LIB-2026-12-26-ARCHITECTURE-SOLID | [Arquitectura, SOLID y buenas prácticas](2026-12-26-architecture-solid.es.md) |
+| LIB-2026-12-28-BLOG-CATALOG | [Unicidad de slugs y cobertura de rutas del blog](2026-12-28-blog-catalog-route-coverage.es.md) |
+| LIB-2026-12-30-BUN-RUNTIME | [Seguridad y compatibilidad Bun con Reflex](2026-12-30-bun-runtime-security.es.md) |
+| LIB-2026-12-31-MALFORMED-URL | [Aislar las URL malformadas durante la normalización de datos](2026-12-31-malformed-url-row-isolation.es.md) |
 
-El índice es una ayuda de navegación; el estado del archivo individual es la
-fuente de verdad. Actualizarlo cuando se incorpore o se revise una propuesta.
+El índice es una ayuda de navegación con ID, título y enlace; el estado oficial
+reside únicamente en el YAML de cada propuesta. Incorporar o actualizar la fila
+cuando cambie la propuesta, sin copiar su estado ni eliminar el historial.
