@@ -87,6 +87,7 @@ No implementar, cambiar cuentas ni desplegar sin aprobación explícita.
 | [Arquitectura, SOLID y buenas prácticas](2026-12-26-architecture-solid.es.md) | `proposed` |
 | [Catálogo y cobertura de rutas del blog](2026-12-28-blog-catalog-route-coverage.es.md) | `proposed` |
 | [Seguridad y compatibilidad Bun](2026-12-30-bun-runtime-security.es.md) | `proposed` |
+| [Aislamiento de URL malformadas](2026-12-31-malformed-url-row-isolation.es.md) | `proposed` |
 
 El índice es una ayuda de navegación; el estado del archivo individual es la
 fuente de verdad. Actualizarlo cuando se incorpore o se revise una propuesta.
