@@ -30,6 +30,25 @@ Distinguir hechos verificados de hipótesis. No registrar datos sensibles.
 
 Beneficio, alcance, no objetivos y alternativas con razones.
 
+## Ejemplo visual (opcional)
+
+Si la propuesta afecta una interfaz, un flujo o una presentación de datos, añadir
+un boceto ASCII en un bloque `text`, un diagrama o una imagen de referencia.
+
+```text
+┌──────────────────────────┐
+│ Vista propuesta          │
+│ Estado: ejemplo          │
+└──────────────────────────┘
+```
+
+El ejemplo es ilustrativo, no una captura del comportamiento implementado.
+Describir el contexto, los estados relevantes y las limitaciones del boceto.
+Usar exclusivamente datos ficticios o anonimizados; no incluir credenciales,
+datos personales ni información de otros repositorios. Si ya existe una imagen
+autorizada en el repositorio, enlazarla con ruta relativa y texto alternativo.
+Omitir este apartado si no aporta valor.
+
 ## Plan de implementación
 
 Pasos pequeños, archivos relevantes, cambios y dependencias.
