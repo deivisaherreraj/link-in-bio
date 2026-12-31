@@ -24,7 +24,9 @@ Ingeniero de sistemas con una sólida experiencia de más de 10 años en el camp
 
 ## Documentación técnica
 
-- [Ambientes y flujo de ramas](website_frontend/docs/AMBIENTES_Y_RAMAS.md): servicios, protección de GitHub y secuencia de promoción.
+- [Política de ramas](docs/BRANCHING.md): flujo Git, controles y promoción.
+- [Ambientes y promoción operativa](website_frontend/docs/AMBIENTES_Y_RAMAS.md): servicios y verificación de despliegues.
+- [Propuestas técnicas](docs/proposals/README.md): evaluaciones, mejoras pendientes y registro de decisiones.
 - [CI y operación en Railway](website_frontend/docs/CI_Y_DESPLIEGUE.md): verificación, despliegue, resolución de problemas y reversión.
 - [Reflex en un solo puerto](website_frontend/docs/REFLEX_PUERTO_UNICO.md): decisiones, archivos y resultados de la migración.
 - [Registros históricos](website_frontend/docs/historico/): ensayos previos que ya no describen la operación actual.

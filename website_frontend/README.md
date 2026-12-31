@@ -19,3 +19,9 @@ uv run ruff check .
 uv run mypy
 uv run --locked pytest
 ```
+
+## Gobernanza y documentación
+
+- [Política de ramas](../docs/BRANCHING.md).
+- [Ambientes y operación](docs/AMBIENTES_Y_RAMAS.md).
+- [Propuestas técnicas](../docs/proposals/README.md).

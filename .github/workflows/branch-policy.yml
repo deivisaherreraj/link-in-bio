@@ -1,7 +1,7 @@
-name: Promoción a producción
+name: Política de ramas
 
 on:
-  # Usa el workflow de la rama base, no el que propone el PR.
+  # Se ejecuta desde la rama predeterminada, no desde el PR no confiable.
   pull_request_target:
     branches:
       - produccion
