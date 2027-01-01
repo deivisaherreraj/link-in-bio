@@ -41,9 +41,13 @@ def auto_scrolling_carousel(
             rx.foreach(
                 reactive_list, lambda featured: rx.list.item(render_function(featured))
             ),
-            # Segunda copia de la lista (para loop infinito)
+            # Segunda copia de la lista (para loop infinito). La clase permite
+            # ocultarla cuando el usuario prefiere movimiento reducido.
             rx.foreach(
-                reactive_list, lambda featured: rx.list.item(render_function(featured))
+                reactive_list,
+                lambda featured: rx.list.item(
+                    render_function(featured), class_name="scroller-clone"
+                ),
             ),
             display="flex",
             min_width="100%",

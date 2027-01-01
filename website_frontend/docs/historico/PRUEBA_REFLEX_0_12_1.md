@@ -1,5 +1,7 @@
 # Prueba aislada: Reflex 0.12.1 en un puerto
 
+> **Documento histórico.** Registra el ensayo previo a la migración y no describe la operación actual. El comportamiento vigente está en la [guía del modo nativo](../REFLEX_PUERTO_UNICO.md).
+
 Base: 4275f96 (producción). Esta rama no cambia el entorno de Railway ni las reglas de despliegue de GitHub Actions.
 
 El contenedor usa el servidor de producción de Reflex para servir HTML, assets y eventos por el mismo puerto. Ya no necesita Caddy ni fuerza SIGKILL. Reflex genera el frontend al arrancar, así que conviene medir el tiempo del primer arranque en Railway antes de promover el cambio. La API personalizada de FastAPI sigue disponible en desarrollo local, pero no se monta en modo producción: el Caddy anterior tampoco publicaba esas rutas. No fijar API_URL para una app y su backend servidos desde el mismo origen.
@@ -37,4 +39,4 @@ La segunda prueba local confirmó la sesión de navegador con HTTP 200 y el filt
 
 ## Implementación posterior
 
-La diferencia de estado HTTP descrita arriba se corrigió en esta misma rama. Consulta la [guía actual del modo nativo](docs/REFLEX_PUERTO_UNICO.md) para ver el comportamiento final, los archivos y las pruebas.
+La diferencia de estado HTTP descrita arriba se corrigió en esta misma rama. Consulta la [guía actual del modo nativo](../REFLEX_PUERTO_UNICO.md) para ver el comportamiento final, los archivos y las pruebas.

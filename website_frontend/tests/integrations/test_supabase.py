@@ -2,6 +2,7 @@ from collections.abc import Mapping
 from typing import Any
 
 import website_frontend.constants.featured_constants as featured_const
+import website_frontend.integrations.supabase as supabase_integration
 from website_frontend.integrations.supabase import SupabaseAPI
 from website_frontend.model.featured import Featured
 from website_frontend.model.profile import Profile
@@ -54,6 +55,69 @@ class FailingSupabaseClient(StubSupabaseClient):
     def __init__(self) -> None:
         self.tables: list[str] = []
         self.query = FailingTableQuery([])
+
+
+def test_constructor_does_not_fail_when_configuration_is_invalid(monkeypatch, caplog):
+    monkeypatch.setattr(SupabaseAPI, "SUPABASE_URL", "not-a-url")
+    monkeypatch.setattr(SupabaseAPI, "SUPABASE_KEY", "fake-key")
+
+    api = SupabaseAPI()
+
+    with caplog.at_level("WARNING"):
+        result = api.featured()
+
+    assert result == []
+    assert caplog.records[-1].event == "supabase_client_init_failed_closed"
+    assert caplog.records[-1].integration == "supabase"
+    assert caplog.records[-1].operation == "client_init"
+    assert caplog.records[-1].fail_closed is True
+    assert caplog.records[-1].error_type == "SupabaseException"
+
+
+def test_client_is_created_lazily_once_with_request_timeout(monkeypatch):
+    created: list[tuple[str, str, object]] = []
+    client = StubSupabaseClient([])
+
+    def fake_create_client(url, key, options):
+        created.append((url, key, options))
+        return client
+
+    monkeypatch.setattr(SupabaseAPI, "SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setattr(SupabaseAPI, "SUPABASE_KEY", "fake-key")
+    monkeypatch.setattr(supabase_integration, "create_client", fake_create_client)
+
+    api = SupabaseAPI()
+    assert created == []
+
+    api.featured()
+    api.social_links()
+
+    assert len(created) == 1
+    url, key, options = created[0]
+    assert (url, key) == ("https://example.supabase.co", "fake-key")
+    assert (
+        options.postgrest_client_timeout  # type: ignore[attr-defined]
+        == supabase_integration.REQUEST_TIMEOUT_SECONDS
+    )
+
+
+def test_failed_client_initialization_is_not_retried_per_request(monkeypatch):
+    attempts: list[bool] = []
+
+    def failing_create_client(url, key, options):
+        attempts.append(True)
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(SupabaseAPI, "SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setattr(SupabaseAPI, "SUPABASE_KEY", "fake-key")
+    monkeypatch.setattr(supabase_integration, "create_client", failing_create_client)
+
+    api = SupabaseAPI()
+
+    assert api.featured() == []
+    assert api.profile() is None
+    assert api.social_links() == []
+    assert attempts == [True]
 
 
 def test_normalize_technologies_handles_supported_shapes():

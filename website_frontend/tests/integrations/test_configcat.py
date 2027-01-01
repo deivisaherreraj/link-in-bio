@@ -1,6 +1,7 @@
 import json
 from typing import Any
 
+import website_frontend.integrations.configcat as configcat_integration
 from website_frontend.integrations.configcat import ConfigCatAPI
 
 
@@ -20,6 +21,41 @@ class RaisingConfigCatClient:
 
     def get_value(self, key: str, default: str) -> Any:
         raise self.error
+
+
+def test_constructor_does_not_fail_when_sdk_key_is_invalid(monkeypatch, caplog):
+    monkeypatch.setattr(ConfigCatAPI, "CONFIGCAT_SDK_KEY", "invalid-key")
+
+    configcat_api = ConfigCatAPI()
+
+    with caplog.at_level("WARNING"):
+        result = configcat_api.schedule()
+
+    assert result == {}
+    assert caplog.records[-1].event == "configcat_client_init_failed_closed"
+    assert caplog.records[-1].integration == "configcat"
+    assert caplog.records[-1].operation == "client_init"
+    assert caplog.records[-1].fail_closed is True
+    assert caplog.records[-1].error_type == "ConfigCatClientException"
+
+
+def test_client_is_created_lazily_once(monkeypatch):
+    created: list[str] = []
+    client = StubConfigCatClient({"live_schedule": json.dumps({"1": "19:00"})})
+
+    def fake_get(sdk_key):
+        created.append(sdk_key)
+        return client
+
+    monkeypatch.setattr(ConfigCatAPI, "CONFIGCAT_SDK_KEY", "fake-sdk-key")
+    monkeypatch.setattr(configcat_integration.configcatclient, "get", fake_get)
+
+    configcat_api = ConfigCatAPI()
+    assert created == []
+
+    assert configcat_api.schedule() == {"1": "19:00"}
+    assert configcat_api.schedule() == {"1": "19:00"}
+    assert created == ["fake-sdk-key"]
 
 
 def test_schedule_parses_json_payload():

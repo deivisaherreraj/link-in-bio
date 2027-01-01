@@ -22,16 +22,48 @@ class ConfigCatAPI:
 
     CONFIGCAT_SDK_KEY = os.environ.get("CONFIGCAT_SDK_KEY")
 
+    configcat: Any
+
     def __init__(self) -> None:
-        if self.CONFIGCAT_SDK_KEY is not None:
-            self.configcat = configcatclient.get(self.CONFIGCAT_SDK_KEY)
+        # The client is created on first use so that importing a service never
+        # fails because of a missing or invalid SDK key.
+        self._client_initialized = False
+
+    def _create_client(self) -> Any | None:
+        if self.CONFIGCAT_SDK_KEY is None:
+            return None
+
+        try:
+            return configcatclient.get(self.CONFIGCAT_SDK_KEY)
+        except Exception as exc:
+            log_fail_closed_event(
+                logger,
+                event="configcat_client_init_failed_closed",
+                integration="configcat",
+                operation="client_init",
+                context={"error_type": type(exc).__name__},
+            )
+            return None
+
+    def _get_client(self) -> Any | None:
+        # Initialization runs once: an invalid SDK key does not change until the
+        # process restarts, so it is not retried on every request.
+        if not self._client_initialized:
+            self._client_initialized = True
+            if not hasattr(self, "configcat"):
+                client = self._create_client()
+                if client is not None:
+                    self.configcat = client
+
+        return getattr(self, "configcat", None)
 
     def _get_config_value(self, key: str, default: str) -> str:
-        if not hasattr(self, "configcat"):
+        client = self._get_client()
+        if client is None:
             return default
 
         try:
-            response: Any = self.configcat.get_value(key, default)
+            response: Any = client.get_value(key, default)
         except Exception as exc:
             log_fail_closed_event(
                 logger,

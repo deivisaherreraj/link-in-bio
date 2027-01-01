@@ -10,6 +10,8 @@ from website_frontend.integrations.observability import log_fail_closed_event
 from website_frontend.model.live import Live
 
 REQUEST_TIMEOUT_SECONDS = 5
+# Renew the app token slightly before Twitch expires it.
+TOKEN_EXPIRY_MARGIN_SECONDS = 60
 logger = logging.getLogger(__name__)
 
 
@@ -95,11 +97,14 @@ class TwitchAPI:
                 status_code=status_code,
             )
 
+        self._clear_token()
+
+    def _clear_token(self) -> None:
         self.token = None
         self.token_exp = 0
 
     def token_valid(self) -> bool:
-        return time.time() < self.token_exp
+        return time.time() < self.token_exp - TOKEN_EXPIRY_MARGIN_SECONDS
 
     def live(self, user: str) -> Live:
         if not self.token_valid():
@@ -118,6 +123,15 @@ class TwitchAPI:
                 },
                 timeout=REQUEST_TIMEOUT_SECONDS,
             )
+
+            if response.status_code == 401:
+                # Twitch revoked or expired the token: drop it so the next call
+                # requests a new one instead of reusing it until token_exp.
+                self._clear_token()
+                return self._offline_live(
+                    status_code=response.status_code,
+                    reason="token_rejected",
+                )
 
             payload: Any = response.json()
             data = payload.get("data") if isinstance(payload, dict) else None
